@@ -1,0 +1,262 @@
+<div style="display: flex; flex-direction: column; gap: 1rem; min-height: 100vh; background: var(--color-background-primary);">
+  <div style="padding: 2rem 1.5rem 1rem;">
+    <h1 style="margin: 0 0 0.5rem 0; font-size: 22px; font-weight: 500; color: var(--color-text-primary);">가천대학교 클라우드 대화형 가이드</h1>
+    <p style="margin: 0; font-size: 14px; color: var(--color-text-secondary);">질문을 검색하거나, 아래에서 원하는 주제를 선택하세요</p>
+  </div>
+  
+  <div style="padding: 0 1.5rem;">
+    <input 
+      type="text" 
+      id="searchInput" 
+      placeholder="예: Gmail, 계정 생성, 모바일 설정, 졸업 후..." 
+      style="width: 100%; padding: 10px 12px; font-size: 14px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); box-sizing: border-box;"
+    />
+  </div>
+
+  <div id="content" style="padding: 0 1.5rem 2rem; display: flex; flex-direction: column; gap: 1rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 1.5rem;">
+      <button onclick="showTopic('getStarted')" style="background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem; text-align: left; cursor: pointer; transition: all 0.2s;">
+        <div style="font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px;">🚀 시작하기</div>
+        <div style="font-size: 13px; color: var(--color-text-secondary);">계정 생성 및 로그인</div>
+      </button>
+      
+      <button onclick="showTopic('gmail')" style="background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem; text-align: left; cursor: pointer; transition: all 0.2s;">
+        <div style="font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px;">📧 Gmail 활용</div>
+        <div style="font-size: 13px; color: var(--color-text-secondary);">메일 사용팁 및 기술</div>
+      </button>
+      
+      <button onclick="showTopic('mobile')" style="background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem; text-align: left; cursor: pointer; transition: all 0.2s;">
+        <div style="font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px;">📱 모바일 설정</div>
+        <div style="font-size: 13px; color: var(--color-text-secondary);">안드로이드/iOS</div>
+      </button>
+      
+      <button onclick="showTopic('tools')" style="background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem; text-align: left; cursor: pointer; transition: all 0.2s;">
+        <div style="font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px;">🛠️ 도구 활용</div>
+        <div style="font-size: 13px; color: var(--color-text-secondary);">OneDrive, Google Meet</div>
+      </button>
+      
+      <button onclick="showTopic('faq')" style="background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem; text-align: left; cursor: pointer; transition: all 0.2s;">
+        <div style="font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px;">❓ FAQ</div>
+        <div style="font-size: 13px; color: var(--color-text-secondary);">자주 묻는 질문</div>
+      </button>
+      
+      <button onclick="showTopic('troubleshoot')" style="background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem; text-align: left; cursor: pointer; transition: all 0.2s;">
+        <div style="font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px;">🔧 문제 해결</div>
+        <div style="font-size: 13px; color: var(--color-text-secondary);">오류 및 해결법</div>
+      </button>
+    </div>
+
+    <div id="results" style="display: none;"></div>
+    <div id="topicContent" style="display: none;"></div>
+  </div>
+</div>
+
+<script>
+const guides = {
+  getStarted: {
+    title: "시작하기",
+    items: [
+      { q: "계정은 어떻게 만드나요?", a: "가천포털(portal.gachon.ac.kr) 또는 cloud.gachon.ac.kr 에서 '클라우드 메일' 버튼을 클릭하면 Google Workspace/Office 365 계정 생성 페이지가 나옵니다." },
+      { q: "Google Workspace 계정 생성 절차는?", a: "1) Gmail 또는 Drive 아이콘 클릭 2) 약관 동의 3) 암호 입력 4) 계정 생성 버튼 클릭. 초기화까지 최대 10분 소요." },
+      { q: "Office 365 계정은?", a: "1) Outlook 또는 OneDrive 클릭 2) 약관 동의 3) 암호 입력 (이것은 생성 시에만 필요) 4) 계정 생성. 이후 학교 홈페이지 암호로 접속." },
+      { q: "로그인은 어떻게 하나요?", a: "포털 시스템이나 cloud.gachon.ac.kr 에서 서비스 아이콘(Gmail, Drive, Outlook, OneDrive)을 클릭하면 별도 로그인 없이 바로 접속됩니다." }
+    ]
+  },
+  
+  gmail: {
+    title: "Gmail 활용",
+    items: [
+      { q: "대화형식 보기가 불편해요", a: "톱니 바퀴 아이콘 > 빠른 설정 > '대화형식으로 보기' 끔 > 새로 고침" },
+      { q: "메일을 자동으로 분류하고 싶어요", a: "검색 상자 화살표 > 검색 조건 입력 > 화살표 > 필터 만들기 > 작업 설정 (라벨 지정, 자동 삭제 등)" },
+      { q: "메일을 효율적으로 정리하려면?", a: "왼쪽 편지함 > 더보기 > '새 라벨 만들기'로 폴더처럼 사용할 수 있습니다. 하나의 메일에 여러 라벨 부착 가능." },
+      { q: "특정 발신자의 메일만 찾으려면?", a: "검색창 우측 ▼ 버튼 > '보낸 사람' 필드에 이름 입력 > 검색. 첨부파일, 기간, 키워드 등으로도 필터링 가능." },
+      { q: "메일을 좌우로 분할해서 보고 싶어요", a: "톱니 바퀴 > 빠른 설정 > '받은 편지함 오른쪽' 또는 '아래' 선택 > 새로 고침" },
+      { q: "메일이 읽혔는지 확인할 수 있나요?", a: "크롬 확장 mailtrack을 설치하면 됩니다. 보낸 메일 옆에 체크 표시로 읽음/미읽음 확인 가능." },
+      { q: "메일 발송을 미리 예약할 수 있나요?", a: "메일 작성 후 '보내기' 버튼 옆 작은 버튼 > '보내기 예약' > 시간 선택. 예약됨 폴더에서 확인 가능." },
+      { q: "큰 파일을 첨부하려면?", a: "메일 작성 > Google 드라이브 아이콘 클릭 > 파일 선택 > 드라이브 링크 또는 첨부파일로 전송. 대용량 파일은 자동으로 드라이브에 업로드됩니다." }
+    ]
+  },
+  
+  mobile: {
+    title: "모바일 설정",
+    items: [
+      { q: "안드로이드에서 설정하려면?", a: "Gmail 앱 > 오른쪽 상단 아이콘 > '다른 계정 추가' > Google > 메일 주소 입력 > 암호 입력 > 동의" },
+      { q: "아이폰/아이패드는?", a: "설정 앱 > 암호 및 계정 > 계정 추가 > Google > 메일 주소 > 암호 > 동기화 항목 선택 > 저장" },
+      { q: "모바일에서 메일을 실시간으로 받을 수 있나요?", a: "네, 위 설정을 완료하면 인터넷이 연결된 모바일에서 실시간으로 메일을 주고받을 수 있습니다." }
+    ]
+  },
+  
+  tools: {
+    title: "도구 활용",
+    items: [
+      { q: "OneDrive 용량은 얼마나 되나요?", a: "100GB가 제공됩니다. 재학(재직) 중에만 사용 가능하며, 졸업/퇴직 30일 후 삭제됩니다." },
+      { q: "OneDrive는 어디서 접속하나요?", a: "https://cloud.gachon.ac.kr > OneDrive 아이콘 클릭. 또는 PC 파일 탐색기에서 'OneDrive - gachon.ac.kr' 선택." },
+      { q: "OneDrive에 파일을 올리려면?", a: "웹: 최상단 '업로드' 클릭 > 파일/폴더 선택. PC: OneDrive 폴더에 파일 복사하면 자동 동기화." },
+      { q: "파일을 공유하려면?", a: "OneDrive에서 파일 우클릭 > 공유 > 대상 선택 > 전송" },
+      { q: "Google Meet (화상회의)는?", a: "Gmail 왼쪽 메뉴 > 행아웃 미팅 > '새 회의' > 링크 공유 또는 meet.google.com/ 뒷글자로 참석" },
+      { q: "화상회의에 참석하려면?", a: "초대받은 링크 클릭 또는 Gmail > 행아웃 미팅 > '내 회의' > 회의 코드 입력 > 참여" }
+    ]
+  },
+  
+  faq: {
+    title: "자주 묻는 질문",
+    items: [
+      { q: "용량은 얼마나 주어지나요?", a: "Gmail/Drive: 평생 5GB. OneDrive: 100GB (졸업 30일 후 삭제). Office365: 100GB (졸업 30일 후 삭제)" },
+      { q: "졸업 후에도 쓸 수 있나요?", a: "Google 서비스는 평생 사용 가능 (gmail.com 직접 접속). Office365는 졸업 30일 후 삭제되며 복구 불가." },
+      { q: "Google 계정을 졸업 후 만들 수 있나요?", a: "졸업 후 2년 이내면 만들 수 있습니다 (2020년 10월 이후 졸업자 기준)." },
+      { q: "학과로 메일을 보내려면?", a: "받는사람 입력란에 '부서/학과명' 입력. 예: 부서/기계공학과, 부서/정보인프라팀" },
+      { q: "비밀번호를 바꾸려면?", a: "방법1: portal.gachon.ac.kr > 비밀번호 재설정 (학교/gmail 동시 변경) / 방법2: gmail.com > 계정 > 개인정보 > 비밀번호 (gmail만 변경)" },
+      { q: "메일 프로그램(Outlook 등)에서 로그인이 안 돼요", a: "Google 계정 설정에서 '보안 수준이 낮은 앱 허용' 설정을 활성화해야 합니다." },
+      { q: "파일 다운로드가 '안전하게 할 수 없음'이라고 뜨요", a: "Chrome 보안 정책입니다. '삭제' 버튼 우측 화살표 > '계속' 클릭하면 다운로드됩니다." }
+    ]
+  },
+  
+  troubleshoot: {
+    title: "문제 해결",
+    items: [
+      { q: "계정 생성 후 오류가 나요", a: "계정 생성 후 초기화까지 최대 10분 소요됩니다. 잠시 후 다시 시도해주세요." },
+      { q: "조직도가 보이지 않아요", a: "Gmail > 우측 사람 모양 아이콘 > 모든 과정에서 '허용' 클릭. Chrome 브라우저 권장. 교직원/부서 계정에만 제공됩니다." },
+      { q: "로그인 ID가 뭐예요?", a: "gmail.com 직접 로그인 시: [학교홈페이지ID]@gachon.ac.kr" },
+      { q: "'수신자에게 파일 액세스 권한 부여' 오류", a: "대용량 파일이 자동으로 Google Drive에 업로드됩니다. 공유 설정을 변경해주세요." },
+      { q: "대용량 파일 다운로드가 안 돼요", a: "첨부파일 우클릭 > '다른 이름으로 링크 저장' 클릭" },
+      { q: "IE (Internet Explorer)를 써도 되나요?", a: "권장하지 않습니다. Chrome을 사용해주세요. IE에서는 로그인 오류 및 기능 제약이 있을 수 있습니다." }
+    ]
+  }
+};
+
+const contentDiv = document.getElementById('content');
+const searchInput = document.getElementById('searchInput');
+const resultsDiv = document.getElementById('results');
+const topicContentDiv = document.getElementById('topicContent');
+
+searchInput.addEventListener('input', (e) => {
+  const query = e.target.value.toLowerCase();
+  
+  if (query.length === 0) {
+    resultsDiv.style.display = 'none';
+    topicContentDiv.style.display = 'none';
+    return;
+  }
+  
+  topicContentDiv.style.display = 'none';
+  resultsDiv.style.display = 'block';
+  resultsDiv.innerHTML = '';
+  
+  let found = false;
+  
+  Object.entries(guides).forEach(([key, topic]) => {
+    const matches = topic.items.filter(item => 
+      item.q.toLowerCase().includes(query) || 
+      item.a.toLowerCase().includes(query)
+    );
+    
+    if (matches.length > 0) {
+      found = true;
+      const section = document.createElement('div');
+      section.style.marginBottom = '1.5rem';
+      
+      const title = document.createElement('h3');
+      title.textContent = topic.title;
+      title.style.fontSize = '16px';
+      title.style.fontWeight = '500';
+      title.style.color = 'var(--color-text-primary)';
+      title.style.margin = '0 0 0.75rem 0';
+      section.appendChild(title);
+      
+      matches.forEach(item => {
+        const card = document.createElement('div');
+        card.style.background = 'var(--color-background-secondary)';
+        card.style.border = '0.5px solid var(--color-border-tertiary)';
+        card.style.borderRadius = 'var(--border-radius-md)';
+        card.style.padding = '12px 14px';
+        card.style.marginBottom = '8px';
+        
+        const q = document.createElement('div');
+        q.textContent = item.q;
+        q.style.fontSize = '14px';
+        q.style.fontWeight = '500';
+        q.style.color = 'var(--color-text-primary)';
+        q.style.marginBottom = '6px';
+        
+        const a = document.createElement('div');
+        a.textContent = item.a;
+        a.style.fontSize = '13px';
+        a.style.color = 'var(--color-text-secondary)';
+        a.style.lineHeight = '1.5';
+        
+        card.appendChild(q);
+        card.appendChild(a);
+        section.appendChild(card);
+      });
+      
+      resultsDiv.appendChild(section);
+    }
+  });
+  
+  if (!found) {
+    resultsDiv.innerHTML = '<div style="text-align: center; color: var(--color-text-secondary); padding: 2rem 0;">검색 결과가 없습니다</div>';
+  }
+});
+
+function showTopic(topic) {
+  searchInput.value = '';
+  resultsDiv.style.display = 'none';
+  topicContentDiv.style.display = 'block';
+  topicContentDiv.innerHTML = '';
+  
+  const guide = guides[topic];
+  
+  const header = document.createElement('div');
+  header.style.marginBottom = '1.5rem';
+  
+  const backBtn = document.createElement('button');
+  backBtn.textContent = '← 뒤로 가기';
+  backBtn.onclick = () => {
+    topicContentDiv.style.display = 'none';
+  };
+  backBtn.style.background = 'transparent';
+  backBtn.style.border = '0.5px solid var(--color-border-secondary)';
+  backBtn.style.borderRadius = 'var(--border-radius-md)';
+  backBtn.style.padding = '8px 12px';
+  backBtn.style.fontSize = '13px';
+  backBtn.style.cursor = 'pointer';
+  backBtn.style.marginBottom = '1rem';
+  
+  const title = document.createElement('h2');
+  title.textContent = guide.title;
+  title.style.fontSize = '18px';
+  title.style.fontWeight = '500';
+  title.style.color = 'var(--color-text-primary)';
+  title.style.margin = '0';
+  
+  header.appendChild(backBtn);
+  header.appendChild(title);
+  topicContentDiv.appendChild(header);
+  
+  guide.items.forEach(item => {
+    const card = document.createElement('div');
+    card.style.background = 'var(--color-background-secondary)';
+    card.style.border = '0.5px solid var(--color-border-tertiary)';
+    card.style.borderRadius = 'var(--border-radius-md)';
+    card.style.padding = '14px 16px';
+    card.style.marginBottom = '12px';
+    
+    const q = document.createElement('div');
+    q.textContent = item.q;
+    q.style.fontSize = '14px';
+    q.style.fontWeight = '500';
+    q.style.color = 'var(--color-text-primary)';
+    q.style.marginBottom = '8px';
+    
+    const a = document.createElement('div');
+    a.textContent = item.a;
+    a.style.fontSize = '13px';
+    a.style.color = 'var(--color-text-secondary)';
+    a.style.lineHeight = '1.6';
+    
+    card.appendChild(q);
+    card.appendChild(a);
+    topicContentDiv.appendChild(card);
+  });
+}
+</script>
